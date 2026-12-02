@@ -51,9 +51,11 @@ public class ItemsListener implements Listener {
     private boolean checkCooldown(Player player, ItemType type) {
         if (cooldowns.isOnCooldown(player.getUniqueId(), type.getId())) {
             long rem = cooldowns.getRemainingSeconds(player.getUniqueId(), type.getId());
-            String msg = plugin.getConfig().getString("messages.cooldown", "&cПодождите ещё %time% сек.")
-                    .replace("%time%", String.valueOf(rem));
-            sendMsg(player, msg);
+            String itemMsg = plugin.getConfig().getString("items." + type.getId() + ".message_cooldown");
+            String msg = (itemMsg != null && !itemMsg.isEmpty())
+                    ? itemMsg
+                    : plugin.getConfig().getString("messages.cooldown", "&cПодождите ещё %time% сек.");
+            sendMsg(player, msg.replace("%time%", String.valueOf(rem)));
             return false;
         }
         return true;
