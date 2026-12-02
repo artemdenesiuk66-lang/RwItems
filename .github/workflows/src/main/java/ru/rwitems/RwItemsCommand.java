@@ -67,11 +67,13 @@ public class RwItemsCommand implements CommandExecutor, TabCompleter {
             item.setAmount(Math.min(amount, item.getMaxStackSize()));
             target.getInventory().addItem(item);
 
-            String msg = plugin.getConfig().getString("messages.given", "&aВыдано!")
-                    .replace("%item%", opt.get().getId())
-                    .replace("%amount%", String.valueOf(item.getAmount()))
-                    .replace("%player%", target.getName());
-            send(sender, msg);
+            String msg = plugin.getConfig().getString("messages.given", "");
+            if (!msg.isEmpty()) {
+                send(sender, msg
+                        .replace("%item%", opt.get().getId())
+                        .replace("%amount%", String.valueOf(item.getAmount()))
+                        .replace("%player%", target.getName()));
+            }
             return true;
         }
 
