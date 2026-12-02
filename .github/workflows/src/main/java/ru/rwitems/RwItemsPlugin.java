@@ -29,10 +29,12 @@ public class RwItemsPlugin extends JavaPlugin {
             getCommand("rwitems").setTabCompleter(cmd);
         }
 
+        // Пассивная Огнеупорность (Шар Огня и Шар BUNNY в левой руке)
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 ItemStack offHand = player.getInventory().getItemInOffHand();
-                if (itemFactory.getType(offHand).orElse(null) == ItemType.FIRE_ORB) {
+                ItemType type = itemFactory.getType(offHand).orElse(null);
+                if (type == ItemType.FIRE_ORB || type == ItemType.BUNNY_ORB) {
                     player.addPotionEffect(new PotionEffect(
                             PotionEffectType.FIRE_RESISTANCE, 50, 0, true, false, true
                     ));
@@ -40,6 +42,7 @@ public class RwItemsPlugin extends JavaPlugin {
             }
         }, 20L, 20L);
 
+        // Контроль Анти Полёта каждые 5 тиков
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (cooldownManager.isAntiFlyActive(player.getUniqueId())) {
