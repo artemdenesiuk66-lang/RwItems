@@ -10,10 +10,12 @@ import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityResurrectEvent;
@@ -26,6 +28,8 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.lang.reflect.Array;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -72,6 +76,23 @@ public class ItemsListener implements Listener {
         return false;
     }
 
+    private boolean canUseOffensiveAbilityHere(Player player, ItemType type) {
+        if (isWorldDisabled(player, type)) return false;
+        if (!isPvPAllowedAt(player.getLocation())) {
+            sendMsg(player, plugin.getConfig().getString("messages.disabled_world", ""));
+            return false;
+        }
+        return true;
+    }
+
+    // 1. Запрет ставить шары/головы (и другие кастомные предметы) как блоки
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBlockPlace(BlockPlaceEvent event) {
+        if (factory.getType(event.getItemInHand()).isPresent()) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler
     public void onShift(PlayerToggleSneakEvent event) {
         if (!event.isSneaking()) return;
@@ -104,12 +125,13 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
             }
             case LIGHT_ORB -> {
+                if (!canUseOffensiveAbilityHere(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 30);
                 int rad = plugin.getConfig().getInt(path + "radius", 16);
                 int sec = plugin.getConfig().getInt(path + "glowing_seconds", 60);
                 int count = 0;
-                for (Player target : getNearbyPlayers(player, rad)) {
+                for (Player target : getCombatTargets(player, rad)) {
                     target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, sec * 20, 0));
                     count++;
                 }
@@ -126,13 +148,14 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
             }
             case CHAOS_ORB -> {
+                if (!canUseOffensiveAbilityHere(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 30);
                 int rad = plugin.getConfig().getInt(path + "radius", 8);
                 int sec = plugin.getConfig().getInt(path + "weakness_seconds", 10);
                 int lvl = Math.max(0, plugin.getConfig().getInt(path + "weakness_level", 2) - 1);
                 int count = 0;
-                for (Player target : getNearbyPlayers(player, rad)) {
+                for (Player target : getCombatTargets(player, rad)) {
                     target.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, sec * 20, lvl));
                     count++;
                 }
@@ -140,12 +163,13 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
             }
             case BLOOD_ORB -> {
+                if (!canUseOffensiveAbilityHere(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 30);
                 int rad = plugin.getConfig().getInt(path + "radius", 15);
                 int lvl = Math.max(0, plugin.getConfig().getInt(path + "damage_level", 2) - 1);
                 int count = 0;
-                for (Player target : getNearbyPlayers(player, rad)) {
+                for (Player target : getCombatTargets(player, rad)) {
                     target.addPotionEffect(new PotionEffect(PotionEffectType.INSTANT_DAMAGE, 1, lvl));
                     count++;
                 }
@@ -153,12 +177,13 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
             }
             case DARKNESS_ORB -> {
+                if (!canUseOffensiveAbilityHere(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 30);
                 int rad = plugin.getConfig().getInt(path + "radius", 15);
                 int sec = plugin.getConfig().getInt(path + "darkness_seconds", 6);
                 int count = 0;
-                for (Player target : getNearbyPlayers(player, rad)) {
+                for (Player target : getCombatTargets(player, rad)) {
                     target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, sec * 20, 0));
                     count++;
                 }
@@ -193,12 +218,13 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
             }
             case ICE_ORB -> {
+                if (!canUseOffensiveAbilityHere(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 30);
                 int rad = plugin.getConfig().getInt(path + "radius", 8);
                 int sec = plugin.getConfig().getInt(path + "freeze_seconds", 4);
                 int count = 0;
-                for (Player target : getNearbyPlayers(player, rad)) {
+                for (Player target : getCombatTargets(player, rad)) {
                     target.setFreezeTicks(Math.max(target.getFreezeTicks(), 140 + sec * 20));
                     count++;
                 }
@@ -224,7 +250,7 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
             }
             case ANTI_FLY -> {
-                if (isWorldDisabled(player, type)) return;
+                if (!canUseOffensiveAbilityHere(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 60);
                 int rad = plugin.getConfig().getInt(path + "radius", 16);
@@ -232,13 +258,11 @@ public class ItemsListener implements Listener {
                 String victimMsg = plugin.getConfig().getString(path + "message_victim", "")
                         .replace("%time%", String.valueOf(dur));
                 int count = 0;
-                for (Player target : getNearbyPlayers(player, rad)) {
+                for (Player target : getCombatTargets(player, rad)) {
                     cooldowns.setAntiFly(target.getUniqueId(), dur);
-                    if (target.getGameMode() != GameMode.CREATIVE && target.getGameMode() != GameMode.SPECTATOR) {
-                        target.setFlying(false);
-                        target.setAllowFlight(false);
-                        target.setGliding(false);
-                    }
+                    target.setFlying(false);
+                    target.setAllowFlight(false);
+                    target.setGliding(false);
                     sendMsg(target, victimMsg);
                     count++;
                 }
@@ -246,13 +270,13 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
             }
             case DARK_PULSE -> {
-                if (isWorldDisabled(player, type)) return;
+                if (!canUseOffensiveAbilityHere(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 60);
                 int rad = plugin.getConfig().getInt(path + "radius", 16);
                 int sec = plugin.getConfig().getInt(path + "blindness_seconds", 8);
                 int count = 0;
-                for (Player target : getNearbyPlayers(player, rad)) {
+                for (Player target : getCombatTargets(player, rad)) {
                     target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, sec * 20, 0));
                     count++;
                 }
@@ -276,14 +300,16 @@ public class ItemsListener implements Listener {
         }
     }
 
-    private List<Player> getNearbyPlayers(Player source, int radius) {
+    private List<Player> getCombatTargets(Player source, int radius) {
         List<Player> list = new ArrayList<>();
         double rSq = radius * (double) radius;
         for (Player p : source.getWorld().getPlayers()) {
             if (p.getUniqueId().equals(source.getUniqueId())) continue;
-            if (p.getLocation().distanceSquared(source.getLocation()) <= rSq) {
-                list.add(p);
-            }
+            if (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR) continue;
+            if (p.isInvulnerable()) continue;
+            if (p.getLocation().distanceSquared(source.getLocation()) > rSq) continue;
+            if (!isPvPAllowedAt(p.getLocation())) continue;
+            list.add(p);
         }
         return list;
     }
@@ -308,7 +334,7 @@ public class ItemsListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
@@ -318,9 +344,16 @@ public class ItemsListener implements Listener {
 
         ItemType type = opt.get();
 
+        // 2. Супер Ножницы: проверка приватов и прав на поломку блока
         if (type == ItemType.SUPER_SHEARS && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            if (event.useInteractedBlock() == Event.Result.DENY) return;
             Block block = event.getClickedBlock();
             if (block == null || block.getType() != Material.SPAWNER) return;
+
+            if (!canBreakInRegion(player, block)) {
+                return;
+            }
+
             event.setCancelled(true);
 
             CreatureSpawner cs = (CreatureSpawner) block.getState();
@@ -432,5 +465,96 @@ public class ItemsListener implements Listener {
                 return;
             }
         }
+    }
+
+    // ================= ЗАЩИТА РЕГИОНОВ (SPAWN / WORLDGUARD) =================
+
+    private boolean canBreakInRegion(Player player, Block block) {
+        int spawnRadius = Bukkit.getSpawnRadius();
+        if (spawnRadius > 0 && !player.isOp() && block.getWorld().equals(Bukkit.getWorlds().get(0))) {
+            Location spawn = block.getWorld().getSpawnLocation();
+            if (Math.abs(block.getX() - spawn.getBlockX()) <= spawnRadius
+                    && Math.abs(block.getZ() - spawn.getBlockZ()) <= spawnRadius) {
+                return false;
+            }
+        }
+        return canBuildWithWorldGuard(player, block.getLocation());
+    }
+
+    private boolean canBuildWithWorldGuard(Player player, Location location) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) return true;
+        try {
+            Class<?> wgClass = Class.forName("com.sk89q.worldguard.WorldGuard");
+            Object wg = wgClass.getMethod("getInstance").invoke(null);
+            Object platform = wgClass.getMethod("getPlatform").invoke(wg);
+
+            Class<?> adapterClass = Class.forName("com.sk89q.worldedit.bukkit.BukkitAdapter");
+            Object weWorld = adapterClass.getMethod("adapt", World.class).invoke(null, location.getWorld());
+            Object weLoc = adapterClass.getMethod("adapt", Location.class).invoke(null, location);
+
+            Class<?> wgPluginClass = Class.forName("com.sk89q.worldguard.bukkit.WorldGuardPlugin");
+            Object wgPlugin = wgPluginClass.getMethod("inst").invoke(null);
+            Object localPlayer = wgPluginClass.getMethod("wrapPlayer", Player.class).invoke(wgPlugin, player);
+
+            Class<?> localPlayerClass = Class.forName("com.sk89q.worldguard.LocalPlayer");
+            Class<?> weWorldClass = Class.forName("com.sk89q.worldedit.world.World");
+            Object sessionManager = platform.getClass().getMethod("getSessionManager").invoke(platform);
+            boolean bypass = (boolean) sessionManager.getClass()
+                    .getMethod("hasBypass", localPlayerClass, weWorldClass)
+                    .invoke(sessionManager, localPlayer, weWorld);
+            if (bypass) return true;
+
+            Object container = platform.getClass().getMethod("getRegionContainer").invoke(platform);
+            Object query = container.getClass().getMethod("createQuery").invoke(container);
+            Class<?> stateFlagClass = Class.forName("com.sk89q.worldguard.protection.flags.StateFlag");
+            Object emptyFlags = Array.newInstance(stateFlagClass, 0);
+
+            for (Method m : query.getClass().getMethods()) {
+                if (m.getName().equals("testBuild") && m.getParameterCount() == 3
+                        && m.getParameterTypes()[1].isAssignableFrom(localPlayer.getClass())) {
+                    return (boolean) m.invoke(query, weLoc, localPlayer, emptyFlags);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return true;
+    }
+
+    private boolean isPvPAllowedAt(Location location) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) return true;
+        try {
+            Class<?> wgClass = Class.forName("com.sk89q.worldguard.WorldGuard");
+            Object wg = wgClass.getMethod("getInstance").invoke(null);
+            Object platform = wgClass.getMethod("getPlatform").invoke(wg);
+
+            Class<?> adapterClass = Class.forName("com.sk89q.worldedit.bukkit.BukkitAdapter");
+            Object weLoc = adapterClass.getMethod("adapt", Location.class).invoke(null, location);
+
+            Object container = platform.getClass().getMethod("getRegionContainer").invoke(platform);
+            Object query = container.getClass().getMethod("createQuery").invoke(container);
+
+            Class<?> weLocClass = Class.forName("com.sk89q.worldedit.util.Location");
+            Object regionSet = query.getClass().getMethod("getApplicableRegions", weLocClass).invoke(query, weLoc);
+
+            boolean pvpAllowed = testWgState(regionSet, "PVP");
+            boolean invincible = testWgState(regionSet, "INVINCIBLE");
+            return pvpAllowed && !invincible;
+        } catch (Throwable ignored) {
+        }
+        return true;
+    }
+
+    private boolean testWgState(Object regionSet, String flagName) throws Exception {
+        Class<?> flagsClass = Class.forName("com.sk89q.worldguard.protection.flags.Flags");
+        Object flagObj = flagsClass.getField(flagName).get(null);
+
+        Class<?> associableClass = Class.forName("com.sk89q.worldguard.protection.association.RegionAssociable");
+        Class<?> stateFlagClass = Class.forName("com.sk89q.worldguard.protection.flags.StateFlag");
+        Object flagArray = Array.newInstance(stateFlagClass, 1);
+        Array.set(flagArray, 0, flagObj);
+
+        return (boolean) regionSet.getClass()
+                .getMethod("testState", associableClass, flagArray.getClass())
+                .invoke(regionSet, null, flagArray);
     }
 }
