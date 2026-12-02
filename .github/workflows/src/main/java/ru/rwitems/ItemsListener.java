@@ -2,14 +2,19 @@ package ru.rwitems;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityResurrectEvent;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
@@ -121,6 +126,90 @@ public class ItemsListener implements Listener {
                 cooldowns.setCooldown(player.getUniqueId(), type.getId(), cd);
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
             }
+            case BLOOD_ORB -> {
+                if (!checkCooldown(player, type)) return;
+                int cd = plugin.getConfig().getInt(path + "cooldown", 30);
+                int rad = plugin.getConfig().getInt(path + "radius", 15);
+                int lvl = Math.max(0, plugin.getConfig().getInt(path + "damage_level", 2) - 1);
+                int count = 0;
+                for (Player target : getNearbyPlayers(player, rad)) {
+                    target.addPotionEffect(new PotionEffect(PotionEffectType.INSTANT_DAMAGE, 1, lvl));
+                    count++;
+                }
+                cooldowns.setCooldown(player.getUniqueId(), type.getId(), cd);
+                sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
+            }
+            case DARKNESS_ORB -> {
+                if (!checkCooldown(player, type)) return;
+                int cd = plugin.getConfig().getInt(path + "cooldown", 30);
+                int rad = plugin.getConfig().getInt(path + "radius", 15);
+                int sec = plugin.getConfig().getInt(path + "darkness_seconds", 6);
+                int count = 0;
+                for (Player target : getNearbyPlayers(player, rad)) {
+                    target.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, sec * 20, 0));
+                    count++;
+                }
+                cooldowns.setCooldown(player.getUniqueId(), type.getId(), cd);
+                sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
+            }
+            case AIR_ORB -> {
+                if (!checkCooldown(player, type)) return;
+                int cd = plugin.getConfig().getInt(path + "cooldown", 30);
+                int sec = plugin.getConfig().getInt(path + "levitation_seconds", 8);
+                int lvl = Math.max(0, plugin.getConfig().getInt(path + "levitation_level", 2) - 1);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, sec * 20, lvl));
+                cooldowns.setCooldown(player.getUniqueId(), type.getId(), cd);
+                sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
+            }
+            case LIGHTNING_ORB -> {
+                if (!checkCooldown(player, type)) return;
+                int cd = plugin.getConfig().getInt(path + "cooldown", 30);
+                int sec = plugin.getConfig().getInt(path + "attack_speed_seconds", 8);
+                double bonus = plugin.getConfig().getDouble(path + "attack_speed_bonus", 0.35);
+                NamespacedKey boostKey = new NamespacedKey(plugin, "lightning_boost");
+                AttributeInstance attr = player.getAttribute(Attribute.ATTACK_SPEED);
+                if (attr != null) {
+                    attr.removeModifier(boostKey);
+                    attr.addTransientModifier(new AttributeModifier(boostKey, bonus, AttributeModifier.Operation.ADD_NUMBER));
+                    Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        AttributeInstance a = player.getAttribute(Attribute.ATTACK_SPEED);
+                        if (a != null) a.removeModifier(boostKey);
+                    }, sec * 20L);
+                }
+                cooldowns.setCooldown(player.getUniqueId(), type.getId(), cd);
+                sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
+            }
+            case ICE_ORB -> {
+                if (!checkCooldown(player, type)) return;
+                int cd = plugin.getConfig().getInt(path + "cooldown", 30);
+                int rad = plugin.getConfig().getInt(path + "radius", 8);
+                int sec = plugin.getConfig().getInt(path + "freeze_seconds", 4);
+                int count = 0;
+                for (Player target : getNearbyPlayers(player, rad)) {
+                    target.setFreezeTicks(Math.max(target.getFreezeTicks(), 140 + sec * 20));
+                    count++;
+                }
+                cooldowns.setCooldown(player.getUniqueId(), type.getId(), cd);
+                sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
+            }
+            case GOD_ORB -> {
+                if (!checkCooldown(player, type)) return;
+                int cd = plugin.getConfig().getInt(path + "cooldown", 30);
+                int sec = plugin.getConfig().getInt(path + "resistance_seconds", 6);
+                int lvl = Math.max(0, plugin.getConfig().getInt(path + "resistance_level", 3) - 1);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, sec * 20, lvl));
+                cooldowns.setCooldown(player.getUniqueId(), type.getId(), cd);
+                sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
+            }
+            case PEGAS_HEAD -> {
+                if (!checkCooldown(player, type)) return;
+                int cd = plugin.getConfig().getInt(path + "cooldown", 30);
+                int sec = plugin.getConfig().getInt(path + "speed_seconds", 10);
+                int lvl = Math.max(0, plugin.getConfig().getInt(path + "speed_level", 3) - 1);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, sec * 20, lvl));
+                cooldowns.setCooldown(player.getUniqueId(), type.getId(), cd);
+                sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
+            }
             case ANTI_FLY -> {
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 60);
@@ -156,6 +245,19 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
             }
             default -> {}
+        }
+    }
+
+    // Голова Кобры: отравление при ударе, пока в левой руке
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onAttack(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player attacker)) return;
+        if (!(event.getEntity() instanceof LivingEntity target)) return;
+        ItemStack offHand = attacker.getInventory().getItemInOffHand();
+        if (factory.getType(offHand).orElse(null) == ItemType.COBRA_HEAD) {
+            int sec = plugin.getConfig().getInt("items.cobra_head.poison_seconds", 4);
+            int lvl = Math.max(0, plugin.getConfig().getInt("items.cobra_head.poison_level", 1) - 1);
+            target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, sec * 20, lvl));
         }
     }
 
