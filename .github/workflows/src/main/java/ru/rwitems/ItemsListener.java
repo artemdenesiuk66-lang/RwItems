@@ -61,6 +61,17 @@ public class ItemsListener implements Listener {
         return true;
     }
 
+    private boolean isWorldDisabled(Player player, ItemType type) {
+        List<String> worlds = plugin.getConfig().getStringList("items." + type.getId() + ".disabled_worlds");
+        for (String w : worlds) {
+            if (w.equalsIgnoreCase(player.getWorld().getName())) {
+                sendMsg(player, plugin.getConfig().getString("messages.disabled_world", ""));
+                return true;
+            }
+        }
+        return false;
+    }
+
     @EventHandler
     public void onShift(PlayerToggleSneakEvent event) {
         if (!event.isSneaking()) return;
@@ -213,6 +224,7 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", ""));
             }
             case ANTI_FLY -> {
+                if (isWorldDisabled(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 60);
                 int rad = plugin.getConfig().getInt(path + "radius", 16);
@@ -234,6 +246,7 @@ public class ItemsListener implements Listener {
                 sendMsg(player, plugin.getConfig().getString(path + "message_use", "").replace("%count%", String.valueOf(count)));
             }
             case DARK_PULSE -> {
+                if (isWorldDisabled(player, type)) return;
                 if (!checkCooldown(player, type)) return;
                 int cd = plugin.getConfig().getInt(path + "cooldown", 60);
                 int rad = plugin.getConfig().getInt(path + "radius", 16);
