@@ -18,8 +18,8 @@ items:
     cooldown: 30
     water_breathing_seconds: 60
     dolphins_grace_seconds: 10
-    message_use: "&9&lШар Воды &7» &fПерезарядка через &9&l30 &fсек!"
-    message_cooldown: "&9&lШар Воды &7» &fПерезарядка &9&l%time% &fсек!"
+    message_use: "&9&lШар Воды &7» &fПерезарядка &930 &fсек!"
+    message_cooldown: "&9&lШар Воды &7» &fПерезарядка &9%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -37,8 +37,8 @@ items:
     cooldown: 30
     haste_seconds: 8
     haste_level: 2
-    message_use: "&6&lШар Земли &7» &fПерезарядка через &6&l30 &fсек!"
-    message_cooldown: "&6&lШар Земли &7» &fПерезарядка &6&l%time% &fсек!"
+    message_use: "&6&lШар Земли &7» &fПерезарядка &630 &fсек!"
+    message_cooldown: "&6&lШар Земли &7» &fПерезарядка &6%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -56,8 +56,8 @@ items:
     cooldown: 30
     radius: 16
     glowing_seconds: 60
-    message_use: "&e&lШар Света &7» &fПерезарядка через &e&l30 &fсек!"
-    message_cooldown: "&e&lШар Света &7» &fПерезарядка &e&l%time% &fсек!"
+    message_use: "&e&lШар Света &7» &fПерезарядка &e30 &fсек!"
+    message_cooldown: "&e&lШар Света &7» &fПерезарядка &e%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -76,8 +76,8 @@ items:
     cooldown: 30
     regeneration_seconds: 8
     regeneration_level: 2
-    message_use: "&d&lШар Порядка &7» &fПерезарядка через &d&l30 &fсек!"
-    message_cooldown: "&d&lШар Порядка &7» &fПерезарядка &d&l%time% &fсек!"
+    message_use: "&d&lШар Порядка &7» &fПерезарядка &d30 &fсек!"
+    message_cooldown: "&d&lШар Порядка &7» &fПерезарядка &d%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -96,8 +96,8 @@ items:
     radius: 8
     weakness_seconds: 10
     weakness_level: 2
-    message_use: "&5&lШар Хаоса &7» &fПерезарядка через &5&l30 &fсек!"
-    message_cooldown: "&5&lШар Хаоса &7» &fПерезарядка &5&l%time% &fсек!"
+    message_use: "&5&lШар Хаоса &7» &fПерезарядка &530 &fсек!"
+    message_cooldown: "&5&lШар Хаоса &7» &fПерезарядка &5%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -117,8 +117,8 @@ items:
     cooldown: 30
     radius: 15
     damage_level: 2
-    message_use: "&4&lШар Крови &7» &fПерезарядка через &4&l30 &fсек!"
-    message_cooldown: "&4&lШар Крови &7» &fПерезарядка &4&l%time% &fсек!"
+    message_use: "&4&lШар Крови &7» &fПерезарядка &430 &fсек!"
+    message_cooldown: "&4&lШар Крови &7» &fПерезарядка &4%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -137,8 +137,8 @@ items:
     cooldown: 30
     radius: 15
     darkness_seconds: 6
-    message_use: "&5&lШар Тьмы &7» &fПерезарядка через &5&l30 &fсек!"
-    message_cooldown: "&5&lШар Тьмы &7» &fПерезарядка &5&l%time% &fсек!"
+    message_use: "&5&lШар Тьмы &7» &fПерезарядка &530 &fсек!"
+    message_cooldown: "&5&lШар Тьмы &7» &fПерезарядка &5%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -156,8 +156,8 @@ items:
     cooldown: 30
     levitation_seconds: 8
     levitation_level: 2
-    message_use: "&f&lШар Воздуха &7» &fПерезарядка через &f&l30 &fсек!"
-    message_cooldown: "&f&lШар Воздуха &7» &fПерезарядка &f&l%time% &fсек!"
+    message_use: "&f&lШар Воздуха &7» &fПерезарядка &f30 &fсек!"
+    message_cooldown: "&f&lШар Воздуха &7» &fПерезарядка &f%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -175,8 +175,8 @@ items:
     cooldown: 30
     attack_speed_seconds: 8
     attack_speed_bonus: 0.35
-    message_use: "&d&lШар Молнии &7» &fПерезарядка через &d&l30 &fсек!"
-    message_cooldown: "&d&lШар Молнии &7» &fПерезарядка &d&l%time% &fсек!"
+    message_use: "&d&lШар Молнии &7» &fПерезарядка &d30 &fсек!"
+    message_cooldown: "&d&lШар Молнии &7» &fПерезарядка &d%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -192,8 +192,8 @@ items:
     cooldown: 30
     radius: 8
     freeze_seconds: 4
-    message_use: "&b&lШар Льда &7» &fПерезарядка через &b&l30 &fсек!"
-    message_cooldown: "&b&lШар Льда &7» &fПерезарядка &b&l%time% &fсек!"
+    message_use: "&b&lШар Льда &7» &fПерезарядка &b30 &fсек!"
+    message_cooldown: "&b&lШар Льда &7» &fПерезарядка &b%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - ""
@@ -276,11 +276,11 @@ items:
 
   god_orb:
     name: "&f&lШАР БОГА"
-    cooldown: 30
+    cooldown: 120
     resistance_seconds: 6
     resistance_level: 3
-    message_use: "&f&lШАР БОГА &7» &fПерезарядка через &f&l30 &fсек!"
-    message_cooldown: "&f&lШАР БОГА &7» &fПерезарядка &f&l%time% &fсек!"
+    message_use: "&f&lШАР БОГА &7» &fПерезарядка &f120 &fсек!"
+    message_cooldown: "&f&lШАР БОГА &7» &fПерезарядка &f%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - "&7Когда во второй руке"
@@ -297,8 +297,8 @@ items:
     cooldown: 30
     speed_seconds: 10
     speed_level: 3
-    message_use: "&b&lГолова Пегаса &7» &fПерезарядка через &b&l30 &fсек!"
-    message_cooldown: "&b&lГолова Пегаса &7» &fПерезарядка &b&l%time% &fсек!"
+    message_use: "&b&lГолова Пегаса &7» &fПерезарядка &b30 &fсек!"
+    message_cooldown: "&b&lГолова Пегаса &7» &fПерезарядка &b%time% &fсек!"
     lore:
       - "&cПроклятие утраты"
       - "&b&lПри нажатии SHIFT:"
@@ -342,6 +342,8 @@ items:
     cooldown: 60
     radius: 16
     duration_seconds: 15
+    disabled_worlds:
+      - "world_spawn"
     message_use: "&5Анти Полет &7» &fАктивирован!"
     message_cooldown: "&5Анти Полет &7» &fПерезарядка &5%time% &fсек!"
     message_victim: "&5Анти Полет &7» &fЗдесь запрещено летать!"
@@ -356,6 +358,8 @@ items:
     cooldown: 60
     radius: 16
     blindness_seconds: 8
+    disabled_worlds:
+      - "world_spawn"
     message_use: "&5Тёмный Пульс &7» &fАктивирован!"
     message_cooldown: "&5Тёмный Пульс &7» &fПерезарядка &5%time% &fсек!"
     lore:
@@ -406,6 +410,7 @@ items:
 # ================= СООБЩЕНИЯ =================
 messages:
   cooldown: "&fПерезарядка %time% сек!"
+  disabled_world: "&cЭтот предмет нельзя использовать в этом мире!"
   no_permission: "&cУ вас нет прав на эту команду!"
   reloaded: "&aКонфигурация RwItems перезагружена!"
   player_not_found: "&cИгрок не найден!"
