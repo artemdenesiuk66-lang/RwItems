@@ -1,0 +1,14 @@
+name: RwItems
+version: '1.0'
+main: ru.rwitems.RwItemsPlugin
+api-version: '1.21'
+authors: [RwItems]
+commands:
+  rwitems:
+    description: Управление предметами RwItems
+    usage: /rwitems <give|reload>
+    permission: rwitems.admin
+permissions:
+  rwitems.admin:
+    description: Доступ к командам RwItems
+    default: op
