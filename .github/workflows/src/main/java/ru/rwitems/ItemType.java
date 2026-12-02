@@ -19,7 +19,21 @@ public enum ItemType {
     EARTH_ORB("earth_orb"),
     LIGHT_ORB("light_orb"),
     ORDER_ORB("order_orb"),
-    CHAOS_ORB("chaos_orb");
+    CHAOS_ORB("chaos_orb"),
+    BLOOD_ORB("blood_orb"),
+    DARKNESS_ORB("darkness_orb"),
+    AIR_ORB("air_orb"),
+    LIGHTNING_ORB("lightning_orb"),
+    ICE_ORB("ice_orb"),
+    DHELPER_ORB("dhelper_orb"),
+    TIGER_HEAD("tiger_head"),
+    DIABLO_ORB("diablo_orb"),
+    BUNNY_ORB("bunny_orb"),
+    EASTER_EGG("easter_egg"),
+    HYDRA_HEAD("hydra_head"),
+    COBRA_HEAD("cobra_head"),
+    GOD_ORB("god_orb"),
+    PEGAS_HEAD("pegas_head");
 
     private final String id;
 
