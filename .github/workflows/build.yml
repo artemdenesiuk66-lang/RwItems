@@ -15,11 +15,10 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: maven
       - name: Build with Maven
-        run: mvn -B package
+        run: mvn -B -f .github/workflows/pom.xml package
       - name: Upload RwItems.jar
         uses: actions/upload-artifact@v4
         with:
           name: RwItems-Plugin
-          path: target/RwItems-*.jar
+          path: .github/workflows/target/RwItems-*.jar
